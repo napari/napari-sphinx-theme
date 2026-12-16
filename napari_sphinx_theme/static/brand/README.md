@@ -15,6 +15,14 @@ Dark mode follows the reader's OS, unless the page picks a mode with
 `<html data-theme="light|dark">` (pydata-sphinx-theme) or
 `<html class="light|dark">` (mystmd).
 
+`napari-tokens.css` writes each role once, as `light-dark(<light>, <dark>)`,
+and sets `color-scheme` from those attributes, so a site's own colours can
+use `light-dark()` the same way and follow the same choice. Browsers
+without `light-dark()` (before spring 2024) get light mode, and dark mode
+only where the page chose it. `pygments.css` keeps separate dark rules
+under the same selectors: the two code styles differ in more than colour
+(bold and italic), which `light-dark()` can't switch.
+
 ## Using them from another site
 
 Copy the files in at a pinned release rather than linking them live, so a

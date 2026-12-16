@@ -4,12 +4,16 @@
  * napari-sphinx-theme imports this file; other sites (the napari hub,
  * napari/workshops) copy it at a pinned release. See brand/README.md.
  *
- * Dark mode follows the reader's OS (prefers-color-scheme) unless the page
+ * Each role is written once, as light-dark(<light>, <dark>). Which one
+ * applies follows the page's color-scheme: the reader's OS, unless the page
  * picks a mode itself, as pydata-sphinx-theme does with
  * <html data-theme="light|dark"> and mystmd does with <html class="light|dark">.
+ * Setting color-scheme also gives dark scrollbars and form controls.
  */
 
 :root {
+  color-scheme: light dark;
+
   /* Palette */
   --napari-primary-blue: #80d1ff;
   --napari-deep-blue: #009bf2;
@@ -20,33 +24,52 @@
   --napari-gray: #f7f7f7;
   --napari-purple: #4d485c;
 
-  /* Roles, light mode */
-  --napari-color-text-base: black;
-  --napari-color-text-muted: var(--napari-dark-gray);
-  --napari-color-border: var(--napari-gray);
-  --napari-navbar: var(--napari-primary-blue);
-  --napari-navbar-text: black;
+  /* Roles: light-dark(<light mode>, <dark mode>) */
+  --napari-color-text-base: light-dark(black, white);
+  --napari-color-text-muted: light-dark(
+    var(--napari-dark-gray),
+    var(--napari-light-gray)
+  );
+  --napari-color-border: light-dark(
+    var(--napari-gray),
+    var(--napari-dark-gray)
+  );
+  --napari-navbar: light-dark(var(--napari-primary-blue), var(--napari-purple));
+  --napari-navbar-text: light-dark(black, white);
   --napari-footer: black;
   --napari-footer-text: white;
 }
 
-/* Roles, dark mode: when the page leaves it to the OS... */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']):not(.light) {
+/* A mode the page chose wins over the OS. */
+html[data-theme='light'],
+html.light {
+  color-scheme: light;
+}
+
+html[data-theme='dark'],
+html.dark {
+  color-scheme: dark;
+}
+
+/* Browsers without light-dark() (before Chrome 123, Firefox 120,
+   Safari 17.5; all spring 2024) drop the roles above. They get light mode,
+   and dark mode only where the page chose it, as pydata-sphinx-theme always
+   does. Keep these values in step with the light-dark() pairs above. */
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    --napari-color-text-base: black;
+    --napari-color-text-muted: var(--napari-dark-gray);
+    --napari-color-border: var(--napari-gray);
+    --napari-navbar: var(--napari-primary-blue);
+    --napari-navbar-text: black;
+  }
+
+  html[data-theme='dark'],
+  html.dark {
     --napari-color-text-base: white;
     --napari-color-text-muted: var(--napari-light-gray);
     --napari-color-border: var(--napari-dark-gray);
     --napari-navbar: var(--napari-purple);
     --napari-navbar-text: white;
   }
-}
-
-/* ...or when the page chose dark mode. Keep in step with the block above. */
-html[data-theme='dark'],
-html.dark {
-  --napari-color-text-base: white;
-  --napari-color-text-muted: var(--napari-light-gray);
-  --napari-color-border: var(--napari-dark-gray);
-  --napari-navbar: var(--napari-purple);
-  --napari-navbar-text: white;
 }

@@ -37,17 +37,40 @@ def test_every_napari_variable_the_theme_uses_is_defined() -> None:
     assert used <= defined, f"used but not defined: {sorted(used - defined)}"
 
 
-def test_dark_roles_match_in_both_dark_blocks() -> None:
-    """The OS-dark and page-dark blocks must set the same values."""
+def _light_dark_pairs(css: str) -> dict[str, tuple[str, str]]:
+    """Each role written as light-dark(a, b): {role: (a, b)}. var() may nest."""
+    pairs = {}
+    found = re.findall(r"(--napari-[\w-]+):\s*light-dark\((.*?)\);", css, re.DOTALL)
+    for name, value in found:
+        light, dark = re.split(r",\s*(?![^()]*\))", value.strip())
+        pairs[name] = (light.strip(), dark.strip())
+    return pairs
+
+
+def test_fallback_for_old_browsers_matches_the_light_dark_pairs() -> None:
+    """Browsers without light-dark() get the same values, light and dark."""
     tokens = (BRAND / "napari-tokens.css").read_text("utf-8")
-    media = re.search(
-        r"@media \(prefers-color-scheme: dark\) \{(.*?)\n\}", tokens, re.DOTALL
-    )
-    assert media, "no prefers-color-scheme: dark block"
-    by_os = media[1]
-    by_page = tokens.split("html.dark {", 1)[1]
+    main, fallback = tokens.split("@supports not (color: light-dark(#000, #fff))", 1)
+    pairs = _light_dark_pairs(main)
+    assert pairs, "no light-dark() roles"
+    light_block, dark_block = fallback.split("html.dark {", 1)
     declarations = re.compile(r"(--napari-[\w-]+):\s*([^;]+);")
-    assert dict(declarations.findall(by_os)) == dict(declarations.findall(by_page))
+    assert dict(declarations.findall(light_block)) == {
+        name: light for name, (light, _) in pairs.items()
+    }
+    assert dict(declarations.findall(dark_block)) == {
+        name: dark for name, (_, dark) in pairs.items()
+    }
+
+
+def test_a_chosen_mode_sets_the_color_scheme() -> None:
+    """light-dark() follows color-scheme, so each way of choosing a mode sets it."""
+    tokens = (BRAND / "napari-tokens.css").read_text("utf-8")
+    for mode in ("light", "dark"):
+        assert re.search(
+            rf"html\[data-theme='{mode}'\],\s*html\.{mode} \{{\s*color-scheme: {mode};",
+            tokens,
+        ), f"no color-scheme: {mode} for a page that chose it"
 
 
 @pytest.mark.parametrize(
