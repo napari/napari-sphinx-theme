@@ -106,4 +106,14 @@ def setup(app: Sphinx) -> dict[str, Any]:
     # add sidebar templates to the search path for templates
     app.config.templates_path.append(str(here / "_templates"))
 
+    # Templates include icons by file name, e.g. {% include "github.svg" %}:
+    # brand/icons/ has the theme's, and napari's logos come from
+    # napari-resources, as they do in napari itself
+    # ("silhouette-current-color.svg"). Imported here, not at the top, so
+    # importing the package (the Pygments style) stays light.
+    from napari_resources import special_logo_path  # noqa: PLC0415
+
+    logos = special_logo_path("silhouette-current-color").parent
+    app.config.templates_path.extend([str(BRAND / "icons"), str(logos)])
+
     return {"version": __version__, "parallel_read_safe": True}

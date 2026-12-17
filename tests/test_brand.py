@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, cast
 
 import pytest
+from napari_resources import special_logos
 
 from napari_sphinx_theme import setup_html_template_context
 
@@ -156,13 +157,14 @@ def _footer_links() -> list[dict[str, str]]:
 
 
 def test_footer_links_are_complete() -> None:
-    """Every link has the four fields, goes over https and has an icon in brand/icons."""
+    """Every link has the four fields, goes over https and has an icon the footer can include."""
     links = _footer_links()
     assert links
     for link in links:
         assert set(link) == {"label", "title", "url", "icon"}, link
         assert link["url"].startswith("https://"), link
-        assert (BRAND / "icons" / f"{link['icon']}.svg").is_file(), link
+        in_brand = (BRAND / "icons" / f"{link['icon']}.svg").is_file()
+        assert in_brand or link["icon"] in special_logos(), link
 
 
 def test_footer_template_takes_its_links_from_the_brand_folder() -> None:
@@ -170,7 +172,7 @@ def test_footer_template_takes_its_links_from_the_brand_folder() -> None:
     template = FOOTER_TEMPLATE.read_text("utf-8")
     assert "for link in napari_footer_links" in template
     assert "https://" not in template
-    assert "static/brand/icons/" in template
+    assert 'include link.icon ~ ".svg"' in template
 
 
 def test_pages_get_the_footer_links() -> None:

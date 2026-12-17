@@ -1,7 +1,8 @@
 {#- The footer links, from brand/links.json (other napari sites read the same file). -#}
 {%- for link in napari_footer_links %}
 <a class="footer-icon__hover" href="{{ link.url }}" title="{{ link.title }}" target="_blank" rel="noreferrer">
-  {% include "static/brand/icons/" ~ link.icon ~ ".svg" %}
+  {#- From brand/icons/, or napari-resources for the napari logo (see setup()). #}
+  {% include link.icon ~ ".svg" %}
   <span>{{ link.label }}</span>
 </a>
 {%- endfor %}
