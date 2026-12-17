@@ -68,7 +68,7 @@ html_theme_options = {
         "version_match": version_match,
     },
     "pygments_light_style": "napari",
-    "pygments_dark_style": "dracula",
+    "pygments_dark_style": "napari-dark",
 }
 
 # Add any paths that contain custom static files (such as style sheets) here,
