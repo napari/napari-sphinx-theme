@@ -155,7 +155,30 @@
     let modalPromise = null;
     let failed = false;
 
-    async function openSearch() {
+    // Once the search has failed nothing intercepts the reader's click or
+    // shortcut, so doing it again reaches the host's own search.
+    function replay(event) {
+      if (event.type === 'click') {
+        event.target.focus?.();
+        event.target.click();
+        return;
+      }
+      const { key, code, ctrlKey, metaKey, shiftKey, altKey } = event;
+      event.target.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key,
+          code,
+          ctrlKey,
+          metaKey,
+          shiftKey,
+          altKey,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    }
+
+    async function openSearch(event) {
       modalPromise ??= showLoadingDuring(
         loadSearch(assetsUrl, bundleUrl, siteName),
       );
@@ -164,7 +187,7 @@
       } catch (error) {
         console.error('napari-search-installer: using host search', error);
         failed = true;
-        if (hookButton) document.querySelector(hookButton)?.click();
+        replay(event);
       }
     }
 
@@ -174,7 +197,7 @@
       // the event and can't open a second search.
       event.preventDefault();
       event.stopImmediatePropagation();
-      openSearch();
+      openSearch(event);
     }
 
     if (hookButton) {
