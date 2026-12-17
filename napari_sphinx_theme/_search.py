@@ -22,6 +22,9 @@ if TYPE_CHECKING:
 
 ASSET_DIR = Path(__file__).parent / "static" / "search"
 SITES_FILE = ASSET_DIR / "napari-sites.json"
+# pydata's search button, and its search field, which sites can put in a sidebar
+# or the navbar.
+HOOK_SELECTOR = ".search-button__button, .bd-search"
 
 
 class SearchIndexError(RuntimeError):
@@ -90,7 +93,7 @@ def setup_search(app: Sphinx) -> None:
 
     app.add_js_file(
         "search/napari-search-installer.js",
-        **{"data-site": site, "data-hook-button": ".search-button__button"},
+        **{"data-site": site, "data-hook-button": HOOK_SELECTOR},
     )
 
 

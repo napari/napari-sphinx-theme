@@ -95,7 +95,7 @@ def test_opted_in_site_loads_installer(tmp_path: Path) -> None:
     build_index.assert_called_once()
     tag = installer_tag(html)
     assert 'data-site="docs"' in tag
-    assert 'data-hook-button=".search-button__button"' in tag
+    assert 'data-hook-button=".search-button__button, .bd-search"' in tag
     assert (html / "_static/search/napari-sites.json").is_file()
     assert (html / "_static/search/napari-search.css").is_file()
 

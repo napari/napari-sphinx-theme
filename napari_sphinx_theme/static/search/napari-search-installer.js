@@ -2,7 +2,7 @@
 //
 // Load it from <site>/_static/search/, next to napari-sites.json, with:
 //   data-site:        this site's name in napari-sites.json (required)
-//   data-hook-button: selector for the host's search button
+//   data-hook-button: selector for the host's search button or field
 //
 // The search only loads when first opened, so ordinary page views don't fetch
 // every sibling's index. If it can't load, the host's own search takes over.

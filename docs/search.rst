@@ -53,7 +53,8 @@ versions.** A site is recognized by its declared name, so docs doesn't merge wit
 itself whether it is served from ``/stable/``, ``/dev/`` or ``/0.11.0/``.
 
 **The host's search button stays.** The script opens the search from the existing
-button and from :kbd:`Ctrl+K` or :kbd:`Cmd+K`. It doesn't add or remove any page
+button, from a search field in a sidebar or the navbar, and from :kbd:`Ctrl+K` or
+:kbd:`Cmd+K`. It doesn't add or remove any page
 elements, which would break sites hydrated by React. If Pagefind can't load, the
 host's own search opens instead.
 
