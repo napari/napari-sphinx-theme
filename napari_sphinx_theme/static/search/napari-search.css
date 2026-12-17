@@ -1,13 +1,11 @@
 /* Pagefind's Component UI isolates itself, so only its --pf-* properties
-   reach the modal. They point at pydata's --pst-* tokens, then napari's, then
-   a hex fallback, so the modal follows the host's light and dark modes. */
+   reach the modal. They point at the napari brand tokens
+   (static/brand/napari-tokens.css), with a hex fallback for sites that don't
+   load them, so the modal follows the host's light and dark modes. */
 
 :root {
   --pf-text: var(--napari-color-text-base, #23252f);
-  --pf-text-secondary: var(
-    --pst-color-text-muted,
-    var(--napari-dark-gray, #686868)
-  );
+  --pf-text-secondary: var(--napari-color-text-muted, #686868);
   --pf-text-muted: var(--napari-light-gray, #9ca4af);
   --pf-background: #ffffff;
   --pf-border: var(--napari-light-gray, #d9dbe1);
@@ -38,10 +36,7 @@
 html[data-theme='dark'],
 html.dark {
   --pf-text: var(--napari-color-text-base, #f1f1f1);
-  --pf-text-secondary: var(
-    --pst-color-text-muted,
-    var(--napari-light-gray, #a0a0a0)
-  );
+  --pf-text-secondary: var(--napari-color-text-muted, #a0a0a0);
   --pf-text-muted: var(--napari-dark-gray, #949494);
   --pf-background: #1e1e21;
   --pf-border: var(--napari-dark-gray, #3c3e46);
@@ -55,6 +50,20 @@ html.dark {
   --pf-error-border: #5c2828;
   --pf-error-text: #f87171;
   --pf-error-text-secondary: #ef4444;
+}
+
+/* Pagefind resets its elements with all: initial, color-scheme included, which
+   would resolve the brand tokens' light-dark() colours as light in dark mode. */
+pagefind-modal,
+pagefind-modal-header,
+pagefind-modal-body,
+pagefind-modal-footer,
+pagefind-input,
+pagefind-filter-dropdown,
+pagefind-summary,
+pagefind-results,
+pagefind-keyboard-hints {
+  color-scheme: inherit;
 }
 
 /* Bootstrap pads <mark>, which spreads out highlighted words in excerpts. */
