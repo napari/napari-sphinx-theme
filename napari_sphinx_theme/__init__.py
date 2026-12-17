@@ -94,6 +94,9 @@ def get_html_theme_path() -> list[str]:
 # https://www.sphinx-doc.org/en/master/development/theming.html#distribute-your-theme-as-a-python-package
 def setup(app: Sphinx) -> dict[str, Any]:
     """Setup the Sphinx theme extension."""
+    # imported here because it needs Sphinx, see the note at the top
+    from . import _search  # noqa: PLC0415
+
     here = Path(__file__).parent.resolve()
 
     # register theme with Sphinx
@@ -102,6 +105,8 @@ def setup(app: Sphinx) -> dict[str, Any]:
     # connect event handlers for configuration and template processing
     app.connect("builder-inited", set_config_defaults)
     app.connect("html-page-context", setup_html_template_context)
+    # after set_config_defaults, which fills in the theme options it reads
+    _search.setup(app)
 
     # add sidebar templates to the search path for templates
     app.config.templates_path.append(str(here / "_templates"))
