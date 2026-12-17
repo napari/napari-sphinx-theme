@@ -53,6 +53,16 @@ test('bundles are looked up at the site root', async () => {
   ]);
 });
 
+test('the check revalidates instead of trusting a cached entry', async () => {
+  let options;
+  const fetchFn = async (_, init) => {
+    options = init;
+    return respond('{}');
+  };
+  await reachableSites([workshops], BASE_URL, fetchFn);
+  assert.equal(options.cache, 'no-cache');
+});
+
 test('a 200 HTML page does not count as a bundle', async () => {
   const fetchFn = async () => respond('<!DOCTYPE html>');
   assert.deepEqual(await reachableSites([workshops], BASE_URL, fetchFn), []);

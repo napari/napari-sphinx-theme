@@ -24,7 +24,9 @@
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
+      // Revalidate, so a cached entry doesn't vouch for a bundle that is gone.
       const response = await fetchFn(entryUrl.href, {
+        cache: 'no-cache',
         signal: controller.signal,
       });
       if (!response.ok) return false;
