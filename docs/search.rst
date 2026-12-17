@@ -105,6 +105,21 @@ the same Pagefind version. The theme's ``search`` extra pins one exact version,
 and bumps ride theme releases. Sites will differ briefly while they each pick up
 a release, and Pagefind logs a console message when merged versions differ.
 
+To bump Pagefind:
+
+1. Change the pin in the theme's ``search`` extra, check the search by hand (see
+   `Testing`_), and release the theme.
+2. In the same week, update the theme in every site that has opted in and
+   rebuild it.
+3. Check that each site serves an index built with the new version:
+
+   .. code-block:: text
+
+      curl -s https://napari.org/workshops/pagefind/pagefind-entry.json
+
+   The ``version`` field should match the pin. Docs serves its index from
+   ``/stable/`` and ``/dev/``.
+
 Known limitations
 -----------------
 
