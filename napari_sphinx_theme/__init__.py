@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import json
+from functools import cache
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from .napari_code_theme import NapariCodeTheme
 
@@ -31,6 +33,16 @@ TEMPLATE_SECTIONS: list[str] = [
 ]
 
 
+BRAND = Path(__file__).parent / "static" / "brand"
+
+
+@cache
+def brand_links() -> dict[str, list[dict[str, str]]]:
+    """The links napari sites share (brand/links.json), such as the footer's."""
+    links = json.loads((BRAND / "links.json").read_text(encoding="utf-8"))
+    return cast("dict[str, list[dict[str, str]]]", links)
+
+
 def setup_html_template_context(
     app: Sphinx,
     pagename: str,
@@ -39,6 +51,7 @@ def setup_html_template_context(
     doctree: Node,
 ) -> None:
     """Update template names for page build and setup html context."""
+    context["napari_footer_links"] = brand_links()["footer"]
 
     for section in TEMPLATE_SECTIONS:
         section_value = context.get(section)
