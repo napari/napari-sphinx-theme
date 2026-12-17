@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import ClassVar
 
 from pygments.style import Style  # type: ignore[import-untyped]
+from pygments.styles.dracula import DraculaStyle  # type: ignore[import-untyped]
 from pygments.token import (  # type: ignore[import-untyped]
     Comment,
     Error,
@@ -19,7 +20,6 @@ from pygments.token import (  # type: ignore[import-untyped]
 # Pygments style class based on GitHub code style:
 # https://git.io/Jz85x
 class NapariCodeTheme(Style):  # type: ignore[misc]
-
     background_color = "#f7f7f7"
 
     styles: ClassVar[dict[object, str]] = {
@@ -45,7 +45,7 @@ class NapariCodeTheme(Style):  # type: ignore[misc]
         Name: "#000",
         Name.Attribute: "#7518a1",
         Name.Builtin: "bold #7518a1",
-        Name.Class: "bold #5471a0",
+        Name.Class: "bold #526f9d",  # was #5471a0: 4.49:1 on #f3f4f5
         Name.Constant: "#7518a1",
         Name.Decorator: "bold #3c5d5d",
         Name.Entity: "#800080",
@@ -58,4 +58,24 @@ class NapariCodeTheme(Style):  # type: ignore[misc]
         Operator: "#956441",
         Punctuation: "#000",
         String: "#0074b8",
+    }
+
+
+# Dracula, the dark style napari.org uses, with the colours that fall under
+# WCAG AA's 4.5:1 lightened just enough, keeping their hue: comments
+# (2.8:1), console output (1.4:1) and deleted lines in diffs (1.3:1), on
+# the code-block background pydata-sphinx-theme paints (#29313d).
+# tests/test_code_contrast.py checks every colour.
+DARK_FIXES = {"#6272a4": "#8e99bd", "#44475a": "#9598af", "#8b080b": "#f76d71"}
+
+
+def _fix(style: str) -> str:
+    for old, new in DARK_FIXES.items():
+        style = style.replace(old, new)
+    return style
+
+
+class NapariDarkCodeTheme(DraculaStyle):  # type: ignore[misc]
+    styles: ClassVar[dict[object, str]] = {
+        token: _fix(style) for token, style in DraculaStyle.styles.items()
     }

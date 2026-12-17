@@ -65,6 +65,7 @@ napari_sphinx_theme = [
 
 [project.entry-points."pygments.styles"]
 napari = "napari_sphinx_theme:NapariCodeTheme"
+napari-dark = "napari_sphinx_theme:NapariDarkCodeTheme"
 
 [tool.ruff.lint]
 extend-select = [

@@ -12,10 +12,15 @@ This button needs to be enabled by setting the `html_theme_options` in your `con
    html_theme_options = {
        # Code highlighting styles
        "pygments_light_style": "napari",
-       "pygments_dark_style": "dracula",
+       "pygments_dark_style": "napari-dark",
        # Add theme switcher icon to navbar
        "navbar_end": ["version-switcher", "navbar-icon-links", "theme-switcher"],
    }
+
+`napari` and `napari-dark` are Pygments styles that come with the theme. `napari-dark` is
+`Dracula <https://draculatheme.com>`_ with its comments, console output and deleted lines
+lightened, so every colour in both styles has at least 4.5:1 contrast with the code background
+(WCAG AA).
 
 The default mode can be set using the `html_context` variable in your `conf.py` file.
 
@@ -197,4 +202,3 @@ To see more details, please see the `CSS source file <https://github.com/napari/
     html[data-theme="dark"] .admonition.note {
         --color: #239076;
     }
-

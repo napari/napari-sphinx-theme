@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from .napari_code_theme import NapariCodeTheme
+from .napari_code_theme import NapariCodeTheme, NapariDarkCodeTheme
 
 # Sphinx and docutils are imported for type hints only, so importing this
 # package needs only Pygments. Sites built without Sphinx (the hub,
@@ -18,7 +18,13 @@ try:
 except ImportError:
     __version__ = "not-installed"
 
-__all__ = ["NapariCodeTheme", "__version__", "get_html_theme_path", "setup"]
+__all__ = [
+    "NapariCodeTheme",
+    "NapariDarkCodeTheme",
+    "__version__",
+    "get_html_theme_path",
+    "setup",
+]
 
 TEMPLATE_SECTIONS: list[str] = [
     "theme_navbar_start",
