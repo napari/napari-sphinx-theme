@@ -54,9 +54,14 @@
     return sites.filter((_, index) => reachable[index]);
   }
 
-  function instanceOptions(bundleUrl, siblings) {
+  // The current site's results count for ownSiteBoost (napari-sites.json),
+  // so they tend to rank first there. A site's own entry can override the
+  // shared value. Siblings keep Pagefind's default of 1.
+  function instanceOptions(bundleUrl, config, siteName, siblings) {
+    const self = config.sites.find((site) => site.name === siteName);
     return {
       bundlePath: bundleUrl,
+      indexWeight: self?.ownSiteBoost ?? config.ownSiteBoost ?? 1,
       mergeIndex: siblings.map((site) => ({ bundlePath: site.bundlePath })),
       excerptLength: 15,
     };
@@ -122,9 +127,9 @@
     if (!own) throw new Error(`No search index at ${bundleUrl}`);
 
     const response = await fetch(`${assetsUrl}napari-sites.json`);
-    const { sites } = await response.json();
+    const config = await response.json();
     const siblings = await reachableSites(
-      siblingsOf(sites, siteName),
+      siblingsOf(config.sites, siteName),
       window.location.href,
     );
 
@@ -136,7 +141,7 @@
 
     window.PagefindComponents.configureInstance(
       'default',
-      instanceOptions(bundleUrl, siblings),
+      instanceOptions(bundleUrl, config, siteName, siblings),
     );
     const modal = document.createElement('pagefind-modal');
     document.body.appendChild(modal);
