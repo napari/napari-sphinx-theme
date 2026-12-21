@@ -23,8 +23,14 @@
   --napari-light-gray: #9ca4af;
   --napari-gray: #f7f7f7;
   --napari-purple: #4d485c;
+  /* --napari-deep-blue made dark enough for text on white (5.0:1, WCAG AA) */
+  --napari-link-blue: #0074b8;
 
   /* Roles: light-dark(<light mode>, <dark mode>) */
+  /* The page and raised panels, as napari.org shows them (pydata-sphinx-theme's
+     background and surface). */
+  --napari-color-background: light-dark(white, #14181e);
+  --napari-color-surface: light-dark(#f3f4f5, #29313d);
   --napari-color-text-base: light-dark(black, white);
   --napari-color-text-muted: light-dark(
     var(--napari-dark-gray),
@@ -33,6 +39,12 @@
   --napari-color-border: light-dark(
     var(--napari-gray),
     var(--napari-dark-gray)
+  );
+  /* Links, focus rings and selected controls: 5.0:1 on white, 10.6:1 on
+     the dark background. */
+  --napari-color-accent: light-dark(
+    var(--napari-link-blue),
+    var(--napari-primary-blue)
   );
   --napari-navbar: light-dark(var(--napari-primary-blue), var(--napari-purple));
   --napari-navbar-text: light-dark(black, white);
@@ -57,18 +69,24 @@ html.dark {
    does. Keep these values in step with the light-dark() pairs above. */
 @supports not (color: light-dark(#000, #fff)) {
   :root {
+    --napari-color-background: white;
+    --napari-color-surface: #f3f4f5;
     --napari-color-text-base: black;
     --napari-color-text-muted: var(--napari-dark-gray);
     --napari-color-border: var(--napari-gray);
+    --napari-color-accent: var(--napari-link-blue);
     --napari-navbar: var(--napari-primary-blue);
     --napari-navbar-text: black;
   }
 
   html[data-theme='dark'],
   html.dark {
+    --napari-color-background: #14181e;
+    --napari-color-surface: #29313d;
     --napari-color-text-base: white;
     --napari-color-text-muted: var(--napari-light-gray);
     --napari-color-border: var(--napari-dark-gray);
+    --napari-color-accent: var(--napari-primary-blue);
     --napari-navbar: var(--napari-purple);
     --napari-navbar-text: white;
   }
