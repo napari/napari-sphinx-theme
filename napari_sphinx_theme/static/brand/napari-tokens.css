@@ -36,10 +36,8 @@
     var(--napari-dark-gray),
     var(--napari-light-gray)
   );
-  --napari-color-border: light-dark(
-    var(--napari-gray),
-    var(--napari-dark-gray)
-  );
+  /* A line that shows in light mode too: #f7f7f7 was 1.07:1 on white. */
+  --napari-color-border: light-dark(#d9dde1, var(--napari-dark-gray));
   /* Links, focus rings and selected controls: 5.0:1 on white, 10.6:1 on
      the dark background. */
   --napari-color-accent: light-dark(
@@ -73,7 +71,7 @@ html.dark {
     --napari-color-surface: #f3f4f5;
     --napari-color-text-base: black;
     --napari-color-text-muted: var(--napari-dark-gray);
-    --napari-color-border: var(--napari-gray);
+    --napari-color-border: #d9dde1;
     --napari-color-accent: var(--napari-link-blue);
     --napari-navbar: var(--napari-primary-blue);
     --napari-navbar-text: black;
