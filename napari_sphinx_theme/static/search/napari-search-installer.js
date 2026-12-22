@@ -6,6 +6,9 @@
 //   data-host-search: the host's search page, relative to the site's root, to
 //                     open with ?q= if this search can't load (optional)
 //
+// Any page opens the search by itself when its address has ?search=, so other
+// sites can link to a search: https://napari.org/stable/?search=points
+//
 // The search only loads when first opened, so ordinary page views don't fetch
 // every sibling's index. If it can't load, the host's own search takes over.
 
@@ -300,6 +303,15 @@
       },
       true,
     );
+
+    // Not ?q=, which Sphinx's own search script reads on every page.
+    const term = new URLSearchParams(window.location.search).get('search');
+    if (term) {
+      // The script runs in the page's head, before there is a body to add to.
+      document.addEventListener('DOMContentLoaded', () =>
+        openSearch(null, term),
+      );
+    }
   }
 
   if (typeof module === 'object' && module.exports) {

@@ -86,6 +86,16 @@ out pydata-sphinx-theme's own search dialog. Sphinx's search page
 readers go there with the words they typed. Non-Sphinx sites fall back to their
 own search.
 
+Linking to a search
+-------------------
+
+Any page opens the search when its address has ``?search=``, so other sites can
+link to one:
+
+.. code-block:: text
+
+   https://napari.org/stable/?search=points
+
 Ranking
 -------
 
