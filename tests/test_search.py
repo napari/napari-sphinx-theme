@@ -103,6 +103,33 @@ def test_opted_in_site_loads_installer(tmp_path: Path) -> None:
     assert (html / "_static/search/napari-search.css").is_file()
 
 
+def test_opted_in_site_has_one_search(tmp_path: Path) -> None:
+    options = {"search": "pagefind", "search_site": "docs"}
+    with patch("napari_sphinx_theme._search.build_index"):
+        html = build(tmp_path, options)
+    home = (html / "index.html").read_text(encoding="utf-8")
+    assert "pst-search-dialog" not in home
+    assert "search-button__button" in home
+    assert "search_as_you_type = false" in home
+    # Sphinx's search page stays as it is, for when the unified search fails.
+    assert 'data-host-search="search.html"' in installer_tag(html)
+    search_page = (html / "search.html").read_text(encoding="utf-8")
+    assert "napari-search-installer.js" not in search_page
+    assert "searchindex.js" in search_page
+
+
+def test_site_can_leave_the_button_out(tmp_path: Path) -> None:
+    options = {
+        "search": "pagefind",
+        "search_site": "docs",
+        "navbar_persistent": [],
+    }
+    with patch("napari_sphinx_theme._search.build_index"):
+        html = build(tmp_path, options)
+    home = (html / "index.html").read_text(encoding="utf-8")
+    assert "search-button-field" not in home
+
+
 def test_override_turns_pagefind_off(tmp_path: Path) -> None:
     options = {"search": "pagefind", "search_site": "docs"}
     with patch("napari_sphinx_theme._search.build_index") as build_index:

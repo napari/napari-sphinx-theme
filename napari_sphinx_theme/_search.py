@@ -110,7 +110,7 @@ def _search_options(app: Sphinx) -> dict[str, Any]:
 
 
 def setup_search(app: Sphinx) -> None:
-    """Check the search options and load the unified search on every page."""
+    """Check the search options and switch off pydata's own search."""
     options = _search_options(app)
     provider = options.get("search", "sphinx")
     if provider == "sphinx":
@@ -141,10 +141,12 @@ def setup_search(app: Sphinx) -> None:
             )
             raise ExtensionError(msg)
 
-    app.add_js_file(
-        "search/napari-search-installer.js",
-        **{"data-site": site, "data-hook-button": HOOK_SELECTOR},
-    )
+    # The host's own search dialog would be a second search. Its button stays and
+    # opens ours. search_as_you_type fills that dialog, and pydata's script stops
+    # with an error if it is on without one.
+    options["disable_search"] = True
+    options["search_as_you_type"] = False
+    options.setdefault("navbar_persistent", ["search-button-field"])
 
 
 def _page_weights(app: Sphinx) -> dict[str, float]:
@@ -153,14 +155,29 @@ def _page_weights(app: Sphinx) -> dict[str, float]:
     return weights if isinstance(weights, dict) else {}
 
 
-def set_search_weight(
+def add_search_to_page(
     app: Sphinx,
     pagename: str,
     templatename: str,
     context: dict[str, Any],
     doctree: Node,
 ) -> None:
-    """Give the page the weight of the first pattern it matches, if any."""
+    """Load the search on the page, and give it its search weight, if any.
+
+    Sphinx's search page is left alone: it is where readers go if ours fails.
+    """
+    options = _search_options(app)
+    if options.get("search", "sphinx") != "pagefind":
+        return
+    if pagename != "search":
+        app.add_js_file(
+            f"search/{INSTALLER}",
+            **{
+                "data-site": options["search_site"],
+                "data-hook-button": HOOK_SELECTOR,
+                "data-host-search": app.builder.get_target_uri("search"),
+            },
+        )
     context["napari_search_weight"] = next(
         (
             weight
@@ -190,6 +207,7 @@ def build_search_index(app: Sphinx, exception: BaseException | None) -> None:
 
 def setup(app: Sphinx) -> None:
     """Register the search hooks, which do nothing unless a site opts in."""
-    app.connect("builder-inited", setup_search)
-    app.connect("html-page-context", set_search_weight)
+    # before pydata's own handler, which reads the options set here
+    app.connect("builder-inited", setup_search, priority=400)
+    app.connect("html-page-context", add_search_to_page)
     app.connect("build-finished", build_search_index)
