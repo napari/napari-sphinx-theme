@@ -71,6 +71,12 @@ pagefind-modal mark {
   padding: 0;
 }
 
+/* The link to the hub's plugin search, under the results. */
+.napari-plugin-search {
+  color: var(--pf-text);
+  font-size: 0.875rem;
+}
+
 /* The site label on each result. Its text comes from napari-sites.json. */
 .pf-result-title .pf-result-link::before {
   display: inline-block;
