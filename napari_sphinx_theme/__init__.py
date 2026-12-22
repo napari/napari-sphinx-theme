@@ -106,4 +106,12 @@ def setup(app: Sphinx) -> dict[str, Any]:
     # add sidebar templates to the search path for templates
     app.config.templates_path.append(str(here / "_templates"))
 
+    # The footer includes its icons by file name: the theme's from brand/icons/,
+    # napari's silhouette from napari-resources. Imported here, not at the top,
+    # so importing the package (the Pygments style) needs only Pygments.
+    from napari_resources import special_logo_path  # noqa: PLC0415
+
+    logos = special_logo_path("silhouette-current-color").parent
+    app.config.templates_path.extend([str(BRAND / "icons"), str(logos)])
+
     return {"version": __version__, "parallel_read_safe": True}
