@@ -1,5 +1,16 @@
 {%- extends "pydata_sphinx_theme/layout.html" %}
 
+{%- block extrahead %}
+  {{- super() }}
+  {%- if napari_favicons %}
+  {# The SVG follows the reader's light or dark mode. sizes="any" makes Chrome
+     prefer it to the PNG, which is for browsers without SVG favicons. #}
+  <link rel="icon" type="image/svg+xml" href="{{ pathto('_static/brand/favicon/silhouette-theme-aware.svg', 1) }}"/>
+  <link rel="icon" type="image/png" sizes="any" href="{{ pathto('_static/brand/favicon/logo-silhouette-192.png', 1) }}"/>
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ pathto('_static/brand/favicon/logo-noborder-180.png', 1) }}"/>
+  {%- endif %}
+{%- endblock %}
+
 {%- block footer %}
   <footer class="napari-footer">
     {%- include "footer.html" %}

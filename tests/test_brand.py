@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
@@ -179,5 +180,9 @@ def test_footer_template_takes_its_links_from_the_brand_folder() -> None:
 
 def test_pages_get_the_footer_links() -> None:
     context: dict[str, Any] = {}
-    setup_html_template_context(None, "index", "page.html", context, None)  # type: ignore[arg-type]
+    app = SimpleNamespace(
+        config=SimpleNamespace(html_favicon=None),
+        builder=SimpleNamespace(theme_options={}),
+    )
+    setup_html_template_context(app, "index", "page.html", context, None)  # type: ignore[arg-type]
     assert context["napari_footer_links"] == _footer_links()

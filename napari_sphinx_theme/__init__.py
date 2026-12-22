@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
@@ -52,6 +53,7 @@ def setup_html_template_context(
 ) -> None:
     """Update template names for page build and setup html context."""
     context["napari_footer_links"] = brand_links()["footer"]
+    context["napari_favicons"] = uses_napari_favicons(app)
 
     for section in TEMPLATE_SECTIONS:
         section_value = context.get(section)
@@ -68,6 +70,47 @@ def setup_html_template_context(
                         context[section][ii] = template + ".html"
 
 
+def set_default_logo(app: Sphinx, theme: dict[str, Any]) -> None:
+    """Show the napari logo, light and dark, unless the site sets a logo of its own."""
+    logo = theme.get("logo") or {}
+    if app.config.html_logo or "image_light" in logo or "image_dark" in logo:
+        return
+
+    from napari_resources import logo_path  # noqa: PLC0415
+
+    # pydata-sphinx-theme copies both files and switches them with the page's
+    # mode. It hides the site's name when there is a logo, so keep the name.
+    theme["logo"] = {
+        "text": app.config.html_title,
+        **logo,
+        "image_light": str(logo_path(mode="light")),
+        "image_dark": str(logo_path(mode="dark")),
+    }
+
+
+def uses_napari_favicons(app: Sphinx) -> bool:
+    """Whether the site sets no favicon, by Sphinx, sphinx-favicon or pydata's option."""
+    return not (
+        app.config.html_favicon
+        or getattr(app.config, "favicons", None)
+        or app.builder.theme_options.get("favicons")
+    )
+
+
+def copy_favicon(app: Sphinx, exception: Exception | None) -> None:
+    """Put napari-resources' favicon beside the PNG ones, which it doesn't have."""
+    if exception or app.builder.format != "html" or not uses_napari_favicons(app):
+        return
+
+    from napari_resources import special_logo_path  # noqa: PLC0415
+
+    favicons = Path(app.outdir) / "_static" / "brand" / "favicon"
+    shutil.copyfile(
+        special_logo_path("silhouette-theme-aware"),
+        favicons / "silhouette-theme-aware.svg",
+    )
+
+
 def set_config_defaults(app: Sphinx) -> None:
     """Set default config values for theme."""
     try:
@@ -77,9 +120,8 @@ def set_config_defaults(app: Sphinx) -> None:
     if not theme:
         theme = {}
 
-    # Note: If there are custom options for the theme that you would like to set,
-    #       do so here. For example:
-    #       theme['logo'] = logo.svg
+    if app.builder.format == "html":
+        set_default_logo(app, theme)
 
     # Update the HTML theme config
     app.builder.theme_options = theme
@@ -102,6 +144,7 @@ def setup(app: Sphinx) -> dict[str, Any]:
     # connect event handlers for configuration and template processing
     app.connect("builder-inited", set_config_defaults)
     app.connect("html-page-context", setup_html_template_context)
+    app.connect("build-finished", copy_favicon)
 
     # add sidebar templates to the search path for templates
     app.config.templates_path.append(str(here / "_templates"))

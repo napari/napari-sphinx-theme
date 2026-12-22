@@ -36,6 +36,7 @@ dev = [
   "mypy",
   "pyyaml",
   "pre-commit",
+  "sphinx-favicon",
   "types-docutils",
   { include-group = "docs" },
 ]
@@ -60,6 +61,7 @@ napari_sphinx_theme = [
     "*.html",
     "static/css/*.css",
     "static/brand/*",
+    "static/brand/favicon/*.png",
     "static/brand/icons/*.svg",
     "components/*.html",
     "partials/*.html",
