@@ -70,6 +70,11 @@ def setup_html_template_context(
                         context[section][ii] = template + ".html"
 
 
+def builds_web_pages(app: Sphinx) -> bool:
+    """Whether this build uses the theme. An epub is HTML too, with a theme of its own."""
+    return bool(app.builder.format == "html" and app.builder.name != "epub")
+
+
 def set_default_logo(app: Sphinx, theme: dict[str, Any]) -> None:
     """Show the napari logo, light and dark, unless the site sets a logo of its own."""
     logo = theme.get("logo") or {}
@@ -99,7 +104,7 @@ def uses_napari_favicons(app: Sphinx) -> bool:
 
 def copy_favicon(app: Sphinx, exception: Exception | None) -> None:
     """Put napari-resources' favicon beside the PNG ones, which it doesn't have."""
-    if exception or app.builder.format != "html" or not uses_napari_favicons(app):
+    if exception or not builds_web_pages(app) or not uses_napari_favicons(app):
         return
 
     from napari_resources import special_logo_path  # noqa: PLC0415
@@ -120,7 +125,7 @@ def set_config_defaults(app: Sphinx) -> None:
     if not theme:
         theme = {}
 
-    if app.builder.format == "html":
+    if builds_web_pages(app):
         set_default_logo(app, theme)
 
     # Update the HTML theme config

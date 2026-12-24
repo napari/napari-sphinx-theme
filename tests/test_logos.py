@@ -102,3 +102,9 @@ def test_sphinx_favicon_wins(tmp_path: Path) -> None:
     conf = 'extensions = ["sphinx_favicon"]\nhtml_static_path = ["own.svg"]\nfavicons = ["own.svg"]'
     out = build(tmp_path, conf)
     assert [href.split("/")[-1] for href in favicons(out / "index.html")] == ["own.svg"]
+
+
+def test_an_epub_build_is_left_alone(tmp_path: Path) -> None:
+    """A site can list the theme in ``extensions``; an epub has none of its files."""
+    conf = 'extensions = ["napari_sphinx_theme"]\nversion = "1"\ncopyright = "napari"'
+    build(tmp_path, conf, builder="epub")
