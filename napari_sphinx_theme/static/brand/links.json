@@ -1,0 +1,46 @@
+{
+  "footer": [
+    {
+      "label": "napari",
+      "title": "napari.org",
+      "url": "https://napari.org",
+      "icon": "napari"
+    },
+    {
+      "label": "Plugins",
+      "title": "napari hub",
+      "url": "https://napari-hub.org",
+      "icon": "napari-hub"
+    },
+    {
+      "label": "Code",
+      "title": "GitHub",
+      "url": "https://github.com/napari/napari",
+      "icon": "github"
+    },
+    {
+      "label": "Bluesky",
+      "title": "Bluesky",
+      "url": "https://bsky.app/profile/napari.org",
+      "icon": "bluesky"
+    },
+    {
+      "label": "LinkedIn",
+      "title": "LinkedIn",
+      "url": "https://www.linkedin.com/company/napari",
+      "icon": "linkedin"
+    },
+    {
+      "label": "Forum",
+      "title": "image.sc",
+      "url": "https://forum.image.sc/tag/napari",
+      "icon": "image-sc"
+    },
+    {
+      "label": "Chat",
+      "title": "Zulip",
+      "url": "https://napari.zulipchat.com",
+      "icon": "zulip"
+    }
+  ]
+}
