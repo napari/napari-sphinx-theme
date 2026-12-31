@@ -264,7 +264,9 @@
         (await openPromise)(term);
       } catch (error) {
         console.error('napari-search-installer: using host search', error);
-        failed = true;
+        // A search page can be opened again, also after coming back from it:
+        // the browser may bring this page back as it was left.
+        failed = !hostSearch;
         openHostSearch(event, term);
       }
     }
