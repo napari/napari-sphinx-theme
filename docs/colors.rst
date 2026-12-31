@@ -63,59 +63,16 @@ Accessibility
 CSS Variables
 ~~~~~~~~~~~~~
 
-To see more details, please see the `CSS source file <https://github.com/napari/napari-sphinx-theme/blob/main/napari_sphinx_theme/static/css/napari-sphinx-theme.css>`_.
+The palette, and what each color is for in light and dark mode, are in
+`brand/napari-tokens.css <https://github.com/napari/napari-sphinx-theme/blob/main/napari_sphinx_theme/static/brand/napari-tokens.css>`_:
 
-.. code-block:: css
+.. literalinclude:: ../napari_sphinx_theme/static/brand/napari-tokens.css
+   :language: css
+   :start-at: :root {
+   :end-before: /* A mode the page chose
 
-    /* Base colors */
-    html {
-        --napari-primary-blue: #80d1ff;
-        --napari-deep-blue: #009bf2;
-        --napari-light-blue: #d2efff;
-        --napari-dark-blue: #526a77;
-        --napari-dark-gray: #686868;
-        --napari-gray: #f7f7f7;
-        --napari-purple: #4d485c;
-        --napari-color-text-title: black;
-        --pst-color-headerlink: var(--napari-dark-gray);
-        --pst-color-headerlink-hover: var(--napari-deep-blue);
-        --pst-color-secondary: var(--napari-primary-blue);
-        --pst-color-text-base: var(--napari-color-text-base);
-        --napari-search-bg: #F3F4F5;
-    }
-
-    /* Light mode specific colors */
-    html[data-theme="light"] {
-        --pst-color-primary: black;
-        --napari-color-text-base: black;
-        --pst-color-link: black;
-        --pst-color-link-hover: black !important;
-        --pst-color-inline-code: black !important;
-        --pst-color-inline-code-links: black !important;
-        --pst-color-on-background: white;
-        --pst-color-text-muted: var(--napari-dark-gray);
-        --pst-color-border: var(--napari-gray);
-        --pst-color-target: var(--napari-gray);
-        --napari-navbar: var(--napari-primary-blue);
-        --napari-calendar-dark: var(--napari-deep-blue);
-        --napari-calendar-light: var(--napari-light-blue);
-    }
-
-    /* Dark mode specific colors */
-    html[data-theme="dark"] {
-        --pst-color-primary: white;
-        --napari-color-text-base: white;
-        --pst-color-link: white;
-        --pst-color-link-hover: white !important;
-        --pst-color-inline-code: white !important;
-        --pst-color-inline-code-links: white !important;
-        --pst-color-text-muted: var(--napari-light-gray);
-        --pst-color-border: var(--napari-dark-gray);
-        --pst-color-target: var(--napari-dark-gray);
-        --napari-navbar: var(--napari-purple);
-        --napari-calendar-dark: #26283d;
-        --napari-calendar-light: var(--napari-dark-blue);
-    }
+The `theme's own CSS <https://github.com/napari/napari-sphinx-theme/blob/main/napari_sphinx_theme/static/css/napari-sphinx-theme.css>`_
+gives these to pydata-sphinx-theme's variables (`--pst-color-...`).
 
 .. _admonition-colors:
 
@@ -197,4 +154,3 @@ To see more details, please see the `CSS source file <https://github.com/napari/
     html[data-theme="dark"] .admonition.note {
         --color: #239076;
     }
-
