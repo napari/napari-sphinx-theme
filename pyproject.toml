@@ -9,9 +9,10 @@ dynamic = ["version"]
 readme = "README.md"
 authors = [ {name = "napari team" }]
 
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
-  "pydata-sphinx-theme>=0.18.0"
+  "napari-resources>=1.1.0",
+  "pydata-sphinx-theme>=0.18.0",
 ]
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
@@ -35,6 +36,7 @@ dev = [
   "mypy",
   "pyyaml",
   "pre-commit",
+  "sphinx-favicon",
   "types-docutils",
   { include-group = "docs" },
 ]
@@ -59,6 +61,7 @@ napari_sphinx_theme = [
     "*.html",
     "static/css/*.css",
     "static/brand/*",
+    "static/brand/favicon/*.png",
     "static/brand/icons/*.svg",
     "components/*.html",
     "partials/*.html",
@@ -124,6 +127,11 @@ strict_equality = true
 
 [[tool.mypy.overrides]]
 module = "sphinx.*"
+ignore_missing_imports = true
+
+# The mypy pre-commit hook runs without the package's dependencies.
+[[tool.mypy.overrides]]
+module = "napari_resources"
 ignore_missing_imports = true
 
 [tool.codespell]
