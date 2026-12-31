@@ -3,6 +3,11 @@
 // Load it from <site>/_static/search/, next to napari-sites.json, with:
 //   data-site:        this site's name in napari-sites.json (required)
 //   data-hook-button: selector for the host's search button or field
+//   data-host-search: the host's search page, relative to the site's root, to
+//                     open with ?q= if this search can't load (optional)
+//
+// Any page opens the search by itself when its address has ?search=, so other
+// sites can link to a search: https://napari.org/stable/?search=points
 //
 // The search only loads when first opened, so ordinary page views don't fetch
 // every sibling's index. If it can't load, the host's own search takes over.
@@ -165,14 +170,14 @@
   async function loadSearch(assetsUrl, bundleUrl, siteName) {
     // Our own bundle can be missing too, and Pagefind hangs on that as well,
     // so the host's search takes over instead.
-    const [own] = await reachableSites(
-      [{ bundlePath: bundleUrl }],
-      window.location.href,
-    );
+    const [[own], config] = await Promise.all([
+      reachableSites([{ bundlePath: bundleUrl }], window.location.href),
+      fetch(`${assetsUrl}napari-sites.json`).then((response) =>
+        response.json(),
+      ),
+    ]);
     if (!own) throw new Error(`No search index at ${bundleUrl}`);
 
-    const response = await fetch(`${assetsUrl}napari-sites.json`);
-    const config = await response.json();
     const siblings = await reachableSites(
       siblingsOf(config.sites, siteName),
       window.location.href,
@@ -195,23 +200,32 @@
     const modal = document.createElement('pagefind-modal');
     modal.innerHTML = modalContents(siblings.length > 0);
     document.body.appendChild(modal);
-    return modal;
+
+    const instance =
+      window.PagefindComponents.getInstanceManager().getInstance('default');
+    return function open(term) {
+      // Before opening: the box ignores a search that arrives while it has focus.
+      if (term) instance.triggerSearch(term);
+      modal.open();
+    };
   }
 
   function start(script) {
-    const { site: siteName, hookButton } = script.dataset;
+    const { site: siteName, hookButton, hostSearch } = script.dataset;
     if (!siteName) {
       console.error('napari-search-installer: data-site is required');
       return;
     }
     const assetsUrl = new URL('.', script.src).href;
-    const bundleUrl = new URL('../../pagefind/', assetsUrl).href;
+    const siteUrl = new URL('../../', assetsUrl).href;
+    const bundleUrl = `${siteUrl}pagefind/`;
 
-    let modalPromise = null;
+    let openPromise = null;
     let failed = false;
 
-    // Once the search has failed nothing intercepts the reader's click or
-    // shortcut, so doing it again reaches the host's own search.
+    // Without a search page to go to (MyST has none), the host's search needs
+    // the reader's own click or shortcut. Nothing intercepts it once ours has
+    // failed, so doing it again gets there.
     function replay(event) {
       if (event.type === 'click') {
         event.target.focus?.();
@@ -233,26 +247,37 @@
       );
     }
 
-    async function openSearch(event) {
-      modalPromise ??= showLoadingDuring(
-        loadSearch(assetsUrl, bundleUrl, siteName),
-      );
-      try {
-        (await modalPromise).open();
-      } catch (error) {
-        console.error('napari-search-installer: using host search', error);
-        failed = true;
+    function openHostSearch(event, term) {
+      if (hostSearch) {
+        const query = term ? `?q=${encodeURIComponent(term)}` : '';
+        window.location.assign(`${siteUrl}${hostSearch}${query}`);
+      } else if (event) {
         replay(event);
       }
     }
 
-    function intercept(event) {
+    async function openSearch(event, term = '') {
+      openPromise ??= showLoadingDuring(
+        loadSearch(assetsUrl, bundleUrl, siteName),
+      );
+      try {
+        (await openPromise)(term);
+      } catch (error) {
+        console.error('napari-search-installer: using host search', error);
+        // A search page can be opened again, also after coming back from it:
+        // the browser may bring this page back as it was left.
+        failed = !hostSearch;
+        openHostSearch(event, term);
+      }
+    }
+
+    function intercept(event, term) {
       // Capture phase, and this script is not deferred so its listeners register
       // first. The host's own handlers (React's included) then never see
       // the event and can't open a second search.
       event.preventDefault();
       event.stopImmediatePropagation();
-      openSearch(event);
+      openSearch(event, term);
     }
 
     if (hookButton) {
@@ -260,6 +285,15 @@
         'click',
         (event) => {
           if (!failed && event.target.closest?.(hookButton)) intercept(event);
+        },
+        true,
+      );
+      // A reader who tabs to a search field types in it and presses Enter.
+      document.addEventListener(
+        'submit',
+        (event) => {
+          if (failed || !event.target.matches?.(hookButton)) return;
+          intercept(event, new FormData(event.target).get('q') ?? '');
         },
         true,
       );
@@ -271,6 +305,15 @@
       },
       true,
     );
+
+    // Not ?q=, which Sphinx's own search script reads on every page.
+    const term = new URLSearchParams(window.location.search).get('search');
+    if (term) {
+      // The script runs in the page's head, before there is a body to add to.
+      document.addEventListener('DOMContentLoaded', () =>
+        openSearch(null, term),
+      );
+    }
   }
 
   if (typeof module === 'object' && module.exports) {

@@ -105,7 +105,6 @@ def setup(app: Sphinx) -> dict[str, Any]:
     # connect event handlers for configuration and template processing
     app.connect("builder-inited", set_config_defaults)
     app.connect("html-page-context", setup_html_template_context)
-    # after set_config_defaults, which fills in the theme options it reads
     _search.setup(app)
 
     # add sidebar templates to the search path for templates

@@ -30,6 +30,9 @@ Then depend on the theme's ``search`` extra, which brings the Pagefind binary:
 build fails if it doesn't. To add a site, add it to that list in a theme PR. Every site picks it
 up the next time it builds with that theme release.
 
+The search opens from the navbar's search button. If ``conf.py`` sets
+``"navbar_persistent": []``, remove that line, or readers only have the shortcut.
+
 Non-Sphinx sites
 ~~~~~~~~~~~~~~~~
 
@@ -75,8 +78,23 @@ itself whether it is served from ``/stable/``, ``/dev/`` or ``/0.11.0/``.
 **The host's search button stays.** The script opens the search from the existing
 button, from a search field in a sidebar or the navbar, and from :kbd:`Ctrl+K` or
 :kbd:`Cmd+K`. It doesn't add or remove any page
-elements, which would break sites hydrated by React. If Pagefind can't load, the
-host's own search opens instead.
+elements, which would break sites hydrated by React.
+
+**Sphinx sites have one search.** Opting in sets ``disable_search``, which leaves
+out pydata-sphinx-theme's own search dialog. Sphinx's search page
+(``search.html``) stays, without the unified search. If Pagefind can't load,
+readers go there with the words they typed. Non-Sphinx sites fall back to their
+own search.
+
+Linking to a search
+-------------------
+
+Any page opens the search when its address has ``?search=``, so other sites can
+link to one:
+
+.. code-block:: text
+
+   https://napari.org/stable/?search=points
 
 Ranking
 -------
