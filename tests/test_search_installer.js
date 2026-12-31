@@ -7,6 +7,7 @@ const {
   isSearchShortcut,
   labelRules,
   modalContents,
+  pluginSearchUrl,
   reachableSites,
   siblingsOf,
 } = require('../napari_sphinx_theme/static/search/napari-search-installer.js');
@@ -140,6 +141,16 @@ test('the filter is only offered when there are siblings', () => {
   assert.match(modalContents(true), /pagefind-filter-dropdown filter="site"/);
   assert.doesNotMatch(modalContents(false), /pagefind-filter-dropdown/);
   assert.match(modalContents(false), /pagefind-results/);
+});
+
+test("the hub's search gets the reader's words", () => {
+  const { pluginSearch } = config;
+  assert.equal(
+    pluginSearchUrl(pluginSearch, 'cell & nuclei'),
+    'https://napari-hub.org/?q=cell%20%26%20nuclei',
+  );
+  assert.match(modalContents(false, pluginSearch), /napari-hub\.org/);
+  assert.doesNotMatch(modalContents(false), /napari-hub\.org/);
 });
 
 test('every listed site has a label', () => {

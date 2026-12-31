@@ -96,6 +96,10 @@ link to one:
 
    https://napari.org/stable/?search=points
 
+Plugins are not in the results. They are community content, and there are more of
+them than docs pages, so the search links to the napari hub's own search with the
+reader's words instead. That address is ``pluginSearch`` in ``napari-sites.json``.
+
 Ranking
 -------
 

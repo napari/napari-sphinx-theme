@@ -1,5 +1,9 @@
 {
   "ownSiteBoost": 1.5,
+  "pluginSearch": {
+    "label": "Search plugins on the napari hub",
+    "url": "https://napari-hub.org/?q="
+  },
   "sites": [
     {
       "name": "docs",

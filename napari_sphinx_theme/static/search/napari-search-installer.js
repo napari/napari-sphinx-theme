@@ -99,9 +99,18 @@
     return rules.join('\n');
   }
 
-  function modalContents(hasSiblings) {
+  // Plugins aren't merged in: they are community content, and there are more
+  // of them than docs pages. The hub's search takes the reader's words instead.
+  function pluginSearchUrl(pluginSearch, term) {
+    return pluginSearch.url + encodeURIComponent(term);
+  }
+
+  function modalContents(hasSiblings, pluginSearch) {
     const filter = hasSiblings
       ? '<pagefind-filter-dropdown filter="site" label="Site"></pagefind-filter-dropdown>'
+      : '';
+    const plugins = pluginSearch
+      ? `<a class="napari-plugin-search" href="${pluginSearchUrl(pluginSearch, '')}">${pluginSearch.label}</a>`
       : '';
     return `
       <pagefind-modal-header>
@@ -113,6 +122,7 @@
         <pagefind-results></pagefind-results>
       </pagefind-modal-body>
       <pagefind-modal-footer>
+        ${plugins}
         <pagefind-keyboard-hints></pagefind-keyboard-hints>
       </pagefind-modal-footer>`;
   }
@@ -198,11 +208,17 @@
     document.head.appendChild(labels);
 
     const modal = document.createElement('pagefind-modal');
-    modal.innerHTML = modalContents(siblings.length > 0);
+    modal.innerHTML = modalContents(siblings.length > 0, config.pluginSearch);
     document.body.appendChild(modal);
 
     const instance =
       window.PagefindComponents.getInstanceManager().getInstance('default');
+    const plugins = modal.querySelector('.napari-plugin-search');
+    if (plugins) {
+      instance.on('search', (term) => {
+        plugins.href = pluginSearchUrl(config.pluginSearch, term ?? '');
+      });
+    }
     return function open(term) {
       // Before opening: the box ignores a search that arrives while it has focus.
       if (term) instance.triggerSearch(term);
@@ -322,6 +338,7 @@
       isSearchShortcut,
       labelRules,
       modalContents,
+      pluginSearchUrl,
       reachableSites,
       siblingsOf,
     };
